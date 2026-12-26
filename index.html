@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Remolques">
+<meta name="theme-color" content="#0f172a">
+<title>Remolques - CARMAR</title>
+<style>
+  :root {
+    --bg: #0f172a; --surface-2: #f1f5f9; --card: #ffffff; --text: #0f172a; --text-muted: #64748b;
+    --primary: #2563eb; --primary-dark: #1d4ed8; --danger: #dc2626; --danger-bg: #fef2f2;
+    --warning-bg: #fffbeb; --success: #16a34a; --success-bg: #f0fdf4;
+    --sat-bg: #faf5ff; --sat-border: #7c3aed; --bcn: #0284c7; --vlc: #ea580c; --border: #e2e8f0; --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--surface-2); color: var(--text); min-height: 100vh; padding-bottom: 96px; }
+  header { background: var(--bg); color: #fff; padding: 12px 14px 10px; position: sticky; top: 0; z-index: 40; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+  .header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .brand-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .carmar-logo-card { background: #fff; border-radius: 12px; padding: 6px 12px 7px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+  .carmar-logo-card svg { width: 54px; height: 18px; display: block; margin-bottom: 1px; }
+  .carmar-wordmark { font-family: Georgia, "Times New Roman", serif; font-size: 20px; font-weight: 400; letter-spacing: 0.8px; color: #0f172a; line-height: 1; }
+  .carmar-sub { font-family: Georgia, "Times New Roman", serif; font-size: 9px; color: #b91c1c; letter-spacing: 0.2px; margin-top: 2px; line-height: 1; }
+  .brand-title { font-size: 16px; font-weight: 800; color: #fff; margin: 2px 0 0; line-height: 1.1; }
+  .status-line { font-size: 11px; color: #86efac; display: flex; align-items: center; gap: 5px; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; display: inline-block; }
+  .status-dot.local { background: #f59e0b; }
+  .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .header-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .icon-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18); color: #fff; border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .icon-btn.sat { background: #7c3aed; border-color: #8b5cf6; }
+  .icon-btn.list { background: #0f766e; border-color: #14b8a6; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { white-space: nowrap; border: none; border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,0.12); color: #cbd5e1; cursor: pointer; }
+  .tab.active { background: var(--primary); color: #fff; }
+  main { padding: 12px; max-width: 760px; margin: 0 auto; }
+  .search-box { background: #fff; border: 1px solid var(--border); border-radius: 12px; display: flex; align-items: center; gap: 8px; padding: 9px 12px; margin-bottom: 10px; }
+  .search-box input { border: none; outline: none; flex: 1; font-size: 15px; background: transparent; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .pill { border: 1px solid var(--border); background: #fff; color: #334155; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .pill.active { background: var(--bg); color: #fff; border-color: var(--bg); }
+  .summary-strip { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat-box { background: #f8fafc; border-radius: 10px; padding: 8px; text-align: center; }
+  .stat-num { font-size: 20px; font-weight: 800; }
+  .stat-lbl { font-size: 11px; color: var(--text-muted); font-weight: 700; }
+  .share-bar { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .btn-wa { flex: 1; background: #16a34a; color: #fff; border: none; border-radius: 10px; padding: 9px 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .btn-mail { flex: 1; background: #334155; color: #fff; border: none; border-radius: 10px; padding: 9px 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .section-title { font-size: 13px; font-weight: 800; color: #334155; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .sat-section { background: var(--sat-bg); border: 2px solid #c4b5fd; border-radius: 14px; padding: 12px; margin-top: 16px; }
+  .sat-section-title { font-size: 14px; font-weight: 800; color: #5b21b6; margin: 0 0 8px; text-transform: uppercase; }
+  .card { background: var(--card); border-radius: var(--radius); padding: 13px; margin-bottom: 10px; border: 1px solid var(--border); }
+  .card.urgent { border-left: 4px solid var(--danger); }
+  .card.saturday-card { background: #fff; border-color: #d8b4fe; border-left: 5px solid var(--sat-border); }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .plate { font-size: 19px; font-weight: 800; }
+  .container-code { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+  .badge { font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+  .badge-empty { background: var(--success-bg); color: var(--success); border: 2px solid #86efac; font-size: 13px; }
+  .badge-loaded { background: #eff6ff; color: var(--primary-dark); border: 2px solid #93c5fd; font-size: 13px; }
+  .badge-loc { display: inline-block; font-size: 11px; font-weight: 700; color: #334155; background: #f1f5f9; padding: 3px 8px; border-radius: 6px; margin: 4px 4px 6px 0; }
+  .badge-type { display: inline-block; font-size: 10px; font-weight: 800; color: #0f766e; background: #ccfbf1; padding: 3px 7px; border-radius: 6px; margin: 4px 4px 6px 0; }
+  .badge-sat { display: inline-block; font-size: 10px; font-weight: 800; color: #5b21b6; background: #ede9fe; border: 1px solid #c4b5fd; padding: 3px 7px; border-radius: 6px; margin: 4px 4px 6px 0; }
+  .badge-bcn { background: #e0f2fe; color: var(--bcn); }
+  .badge-vlc { background: #ffedd5; color: var(--vlc); }
+  .info-line, .defect-box, .obs-box { font-size: 13px; border-radius: 8px; padding: 7px 10px; margin-top: 6px; font-weight: 600; }
+  .info-line { background: #f8fafc; color: #1e293b; }
+  .defect-box { background: var(--danger-bg); color: #991b1b; border: 1px solid #fecaca; }
+  .obs-box { background: var(--warning-bg); color: #92400e; border: 1px solid #fde68a; }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid #f1f5f9; flex-wrap: wrap; }
+  .author { font-size: 11px; color: var(--text-muted); }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn-sm { border: 1px solid var(--border); background: #fff; color: #334155; border-radius: 9px; padding: 6px 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .btn-move { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-ship { background: #16a34a; color: #fff; border-color: #15803d; }
+  .btn-del { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+  .empty-state { font-size: 13px; color: var(--text-muted); text-align: center; padding: 14px; background: #fff; border-radius: 10px; border: 1px dashed #cbd5e1; margin-bottom: 8px; }
+  .fab { position: fixed; right: 16px; bottom: 18px; background: var(--primary); color: #fff; border: none; border-radius: 999px; padding: 13px 18px; font-size: 15px; font-weight: 800; cursor: pointer; z-index: 50; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.58); display: none; align-items: flex-end; justify-content: center; z-index: 100; padding: 12px; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #fff; width: 100%; max-width: 580px; border-radius: 18px; padding: 16px; max-height: 92vh; overflow-y: auto; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .close-x { border: none; background: #f1f5f9; width: 30px; height: 30px; border-radius: 50%; font-size: 16px; font-weight: 700; cursor: pointer; }
+  label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin: 9px 0 4px; }
+  input, select, textarea { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 14px; font-family: inherit; }
+  .btn-primary { width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 12px; padding: 12px; font-size: 15px; font-weight: 800; margin-top: 12px; cursor: pointer; }
+  .dest-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .dest-btn { border: none; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 800; color: #fff; cursor: pointer; }
+  .dest-bcn { background: var(--bcn); } .dest-vlc { background: var(--vlc); }
+  .share-sheet-summary { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 12px; color: #334155; white-space: pre-line; margin-bottom: 12px; max-height: 180px; overflow-y: auto; }
+  .share-sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .share-choice-btn { border: none; border-radius: 12px; padding: 14px 12px; font-size: 14px; font-weight: 800; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .share-choice-wa { background: #16a34a; }
+  .share-choice-mail { background: #1e293b; }
+  .share-choice-cancel { width: 100%; margin-top: 10px; background: #f1f5f9; color: #334155; border: 1px solid var(--border); border-radius: 12px; padding: 11px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .cat-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 7px; background: #fff; }
+  .sat-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; background: #fff; cursor: pointer; }
+  .sat-item.checked { background: #faf5ff; border-color: #7c3aed; }
+  .hist-row { font-size: 12px; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
+  .toast { position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 9px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 200; display: none; }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-top">
+    <div class="brand-wrap">
+      <div class="carmar-logo-card">
+        <svg viewBox="0 0 120 38" xmlns="http://www.w3.org/2000/svg" aria-label="CARMAR">
+          <path d="M12 14 C32 4, 52 20, 74 10 C88 4, 100 10, 108 12 C96 16, 84 12, 70 18 C48 27, 28 12, 12 14 Z" fill="#e11d2a"/>
+          <path d="M16 28 C36 18, 56 34, 78 24 C92 18, 104 24, 110 26 C98 30, 86 26, 72 32 C50 41, 32 26, 16 28 Z" fill="#e11d2a"/>
+        </svg>
+        <div class="carmar-wordmark">CARMAR</div>
+        <div class="carmar-sub">Soluciones Logísticas</div>
+      </div>
+      <div class="brand-title">Remolques</div>
+      <div class="status-line"><span class="status-dot" id="syncDot"></span><span id="userLabel">Lorenzo (chofer)</span> · <span id="syncLabel">Conectando...</span></div>
+    </div>
+    <div class="header-right">
+      <div class="header-actions">
+        <button class="icon-btn list" onclick="openCatalogModal()">📋 LISTADO</button>
+        <button class="icon-btn sat" onclick="openSatModal()">🚢 Sábado</button>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="openHistoryModal()">🕒</button>
+        <button class="icon-btn" onclick="openAccessModal()">👥</button>
+        <button class="icon-btn" onclick="switchUser()">⇄</button>
+      </div>
+    </div>
+  </div>
+  <nav class="tabs" id="tabsBar"></nav>
+</header>
+
+<main>
+  <div class="search-box">
+    <span>🔎</span>
+    <input type="text" id="searchInput" placeholder="Buscar matrícula, contenedor, tipo, cliente..." oninput="render()">
+  </div>
+  <div class="filters" id="filterBar">
+    <button class="pill" data-filter="defect" onclick="toggleFilter('defect')">⚠️ Defectos</button>
+    <button class="pill" data-filter="loaded" onclick="toggleFilter('loaded')">📦 Cargados</button>
+    <button class="pill" data-filter="empty" onclick="toggleFilter('empty')">○ Vacíos</button>
+    <button class="pill" data-filter="TAULINER" onclick="toggleFilter('TAULINER')">Tauliners</button>
+    <button class="pill" data-filter="PORTACONTENEDOR" onclick="toggleFilter('PORTACONTENEDOR')">Portacontenedores</button>
+  </div>
+  <div id="contentArea"></div>
+</main>
+
+<button class="fab" onclick="openEditModal(null)">+ NUEVO</button>
+<div class="toast" id="toast"></div>
+
+<div class="modal-backdrop" id="catalogModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>📋 Listado de flota CARMAR</h2>
+      <button class="close-x" onclick="closeModal('catalogModal')">✕</button>
+    </div>
+    <input type="text" id="catSearch" placeholder="Filtrar matrícula o referencia..." oninput="renderCatalog()" style="margin-bottom:8px;">
+    <div class="filters">
+      <button class="pill active" onclick="setCatType('ALL', this)">Todos</button>
+      <button class="pill" onclick="setCatType('TAULINER', this)">Tauliners</button>
+      <button class="pill" onclick="setCatType('PORTACONTENEDOR', this)">Portacontenedores</button>
+      <button class="pill" onclick="setCatType('CONTENEDOR', this)">Contenedores</button>
+      <button class="pill" onclick="setCatType('OTRO', this)">Otros</button>
+    </div>
+    <div id="catalogList"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="editTitle">Nuevo equipo</h2>
+      <button class="close-x" onclick="closeModal('editModal')">✕</button>
+    </div>
+    <label>Matrícula *</label>
+    <input type="text" id="fPlate" style="text-transform:uppercase;">
+    <label>Tipo de equipo</label>
+    <select id="fType">
+      <option value="TAULINER">TAULINER</option>
+      <option value="PORTACONTENEDOR">PORTACONTENEDOR</option>
+      <option value="CONTENEDOR">CONTENEDOR</option>
+      <option value="OTRO">OTRO</option>
+    </select>
+    <label>Contenedor / Referencia (opcional)</label>
+    <input type="text" id="fCont" placeholder="Ej: RETU450025-6">
+    <label>Ubicación</label>
+    <select id="fLoc">
+      <option value="CAMPA MARRATXÍ">CAMPA MARRATXÍ</option>
+      <option value="CAMPA CAN VALERO">CAMPA CAN VALERO</option>
+      <option value="CLIENTES">CLIENTES</option>
+      <option value="MUELLES">MUELLES</option>
+      <option value="OTROS">OTROS</option>
+    </select>
+    <label>Estado</label>
+    <select id="fStatus"><option value="VACÍO">VACÍO</option><option value="CARGADO">CARGADO</option></select>
+    <label>Cliente</label>
+    <input type="text" id="fClient">
+    <label>Observaciones</label>
+    <input type="text" id="fObs">
+    <label>Defecto / Avería</label>
+    <input type="text" id="fDefect">
+    <label style="display:flex;align-items:center;gap:8px;margin-top:10px;"><input type="checkbox" id="fUrgent" style="width:auto;"> URGENTE</label>
+    <button class="btn-primary" onclick="saveTrailer()">Guardar</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="moveModal">
+  <div class="modal">
+    <div class="modal-head"><h2>Mover equipo</h2><button class="close-x" onclick="closeModal('moveModal')">✕</button></div>
+    <div id="moveInfo" style="font-weight:700;margin-bottom:10px;"></div>
+    <div id="moveButtons" style="display:grid;gap:8px;"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="satModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>🚢 Embarques Sábado</h2>
+      <button class="close-x" onclick="closeModal('satModal')">✕</button>
+    </div>
+    <div id="satList"></div>
+    <div class="dest-grid">
+      <button class="dest-btn dest-bcn" onclick="dispatchSat('BARCELONA')">BARCELONA</button>
+      <button class="dest-btn dest-vlc" onclick="dispatchSat('VALENCIA')">VALENCIA</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="dispatchModal">
+  <div class="modal">
+    <div class="modal-head"><h2>Embarcar</h2><button class="close-x" onclick="closeModal('dispatchModal')">✕</button></div>
+    <div id="dispatchInfo" style="font-weight:700;margin-bottom:8px;"></div>
+    <div class="dest-grid">
+      <button class="dest-btn dest-bcn" onclick="confirmDispatch('BARCELONA')">BARCELONA</button>
+      <button class="dest-btn dest-vlc" onclick="confirmDispatch('VALENCIA')">VALENCIA</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="satShareModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="satShareTitle">Compartir SÁBADO</h2>
+      <button class="close-x" onclick="closeModal('satShareModal')">✕</button>
+    </div>
+    <div class="share-sheet-summary" id="satSharePreview"></div>
+    <div class="share-sheet-actions">
+      <button class="share-choice-btn share-choice-wa" onclick="triggerSatShare('wa')">📲 WhatsApp</button>
+      <button class="share-choice-btn share-choice-mail" onclick="triggerSatShare('mail')">✉️ Correo</button>
+    </div>
+    <button class="share-choice-cancel" onclick="closeModal('satShareModal')">Solo embarcar (cerrar)</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="historyModal">
+  <div class="modal">
+    <div class="modal-head"><h2>🕒 Historial reciente</h2><button class="close-x" onclick="closeModal('historyModal')">✕</button></div>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="accessModal">
+  <div class="modal">
+    <div class="modal-head"><h2>👥 Accesos y perfiles</h2><button class="close-x" onclick="closeModal('accessModal')">✕</button></div>
+    <div id="accessList" style="margin-bottom:10px;"></div>
+    <label>Añadir nuevo compañero</label>
+    <input type="text" id="newUserInput" placeholder="Ej: Juan (chofer)">
+    <button class="btn-primary" onclick="addUser()">Añadir perfil</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+const STORAGE_KEY = 'carmar_remolques_v8';
+const LOCATIONS = ['CAMPA MARRATXÍ', 'CAMPA CAN VALERO', 'CLIENTES', 'MUELLES', 'OTROS'];
+const DEFAULT_USERS = ['Lorenzo (chofer)', 'Eva (Jefa)', 'Enrique (Encargado)', 'Alberto (Segundo encargado)', 'Pirulo (Tercer encargado)', 'Susana (Responsable de flota)'];
+
+const CATALOG_SEED = [
+  { plate:'R0086BCW', type:'TAULINER', cont:'', desc:'REMOLQUE LONA' },
+  { plate:'R0087BCW', type:'TAULINER', cont:'', desc:'REMOLQUE LONA' },
+  { plate:'R0092BCW', type:'TAULINER', cont:'', desc:'REMOLQUE LONA' },
+  { plate:'R1447BCF', type:'TAULINER', cont:'', desc:'REMOLQUE LONA' },
+  { plate:'R1460BCF', type:'TAULINER', cont:'', desc:'REMOLQUE LONA' },
+  { plate:'R1473BCF', type:'TAULINER', cont:'', desc:'REMOLQUE LONA SEVILLA' },
+  { plate:'R1476BCF', type:'TAULINER', cont:'', desc:'REMOLQUE LONA' },
+  { plate:'R1478BCF', type:'TAULINER', cont:'', desc:'REMOLQUE LONA' },
+  { plate:'R1584BDV', type:'TAULINER', cont:'', desc:'TAUTLINER DE 7 MTS' },
+  { plate:'R2524BDL', type:'TAULINER', cont:'', desc:'REMOLQUE LONA' },
+  { plate:'R2525BCG', type:'TAULINER', cont:'', desc:'REMOLQUE LONA-' },
+  { plate:'R2528BDL', type:'TAULINER', cont:'', desc:'REMOLQUE LONA' },
+  { plate:'R3829BCF', type:'TAULINER', cont:'', desc:'REMOLQUE LONA' },
+  { plate:'R3831BCF', type:'TAULINER', cont:'', desc:'REMOLQUE LONA' },
+  { plate:'R4401BCF', type:'TAULINER', cont:'', desc:'REMOLQUE LONA' },
+  { plate:'R4407BCF', type:'TAULINER', cont:'', desc:'REMOLQUE LONA' },
+  { plate:'R4785BCF', type:'TAULINER', cont:'', desc:'REMOLQUE LONA' },
+  { plate:'R4788BCF', type:'TAULINER', cont:'', desc:'REMOLQUE LONA' },
+  { plate:'R5805BCF', type:'TAULINER', cont:'', desc:'REMOLQUE LONA' },
+  { plate:'R5807BCF', type:'TAULINER', cont:'', desc:'REMOLQUE LONA' },
+  { plate:'R7288BCF', type:'TAULINER', cont:'', desc:'REMOLQUE LONA' },
+  { plate:'GI03830R', type:'PORTACONTENEDOR', cont:'RETU450006-6', desc:'PLATAFORMA CON CONTENEDOR RETU450006-6' },
+  { plate:'M07511R', type:'PORTACONTENEDOR', cont:'', desc:'PLATAFORMA 6 MTS.(PM)' },
+  { plate:'R0592BDR', type:'PORTACONTENEDOR', cont:'', desc:'PLATAFORMA PORTACONTENEDORA' },
+  { plate:'R0621BBD', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE PORTACONTENEDORES 13,6' },
+  { plate:'R1095BCB', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE CON CONTENEDOR DE 45´' },
+  { plate:'R1458BDR', type:'PORTACONTENEDOR', cont:'', desc:'PLATAFORMA PORTACONTENEDORA' },
+  { plate:'R1507BCP', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE CON CONTENEDOR' },
+  { plate:'R1608BBF', type:'PORTACONTENEDOR', cont:'', desc:'PLATAFORMA 45(BCNA)' },
+  { plate:'R1611BBF', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE PORTACONTENEDORES' },
+  { plate:'R1612BBF', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE PORTACONTENEDORES' },
+  { plate:'R1680BDL', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE LONA / PORTACONTENEDORES' },
+  { plate:'R1745BBG', type:'PORTACONTENEDOR', cont:'', desc:'PLATAFORMA PORTACONTENEDORES 13,60' },
+  { plate:'R1831BBR', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE DE BALEARIA' },
+  { plate:'R1836BBR', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE BALEARIA' },
+  { plate:'R2099BCR', type:'PORTACONTENEDOR', cont:'', desc:'PLATAFORMA PORTACONTENEDORA' },
+  { plate:'R2370BBM', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE CON CONTENEDOR 45' },
+  { plate:'R2459BCY', type:'PORTACONTENEDOR', cont:'', desc:'PLATAFORMA' },
+  { plate:'R2461BCY', type:'PORTACONTENEDOR', cont:'', desc:'PLATAFORMA CON CONTENEDOR' },
+  { plate:'R2754BBX', type:'PORTACONTENEDOR', cont:'RETU450015/3', desc:'REMOLQUE CON CONTENEDOR RETU450015/3' },
+  { plate:'R2873BDL', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE LONA' },
+  { plate:'R2880BBV', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE BALEARIA SEVILLA CANARIAS' },
+  { plate:'R3176BBZ', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE PORTACONTENEDORES 7,5 mtl' },
+  { plate:'R3188BBZ', type:'PORTACONTENEDOR', cont:'', desc:'PLATAFORMA PORTACONTENEDORES 7,5 mtl' },
+  { plate:'R3647BCG', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE CON CONTENEDOR DE 45' },
+  { plate:'R3655BCV', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE PORTACONTAINER' },
+  { plate:'R3813BCF', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE PORTACONTENEDORES 13,6' },
+  { plate:'R4179BBH', type:'PORTACONTENEDOR', cont:'', desc:'PLATAFORMA PORTACONTENEDORES 13,60' },
+  { plate:'R4258BBZ', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE PORTACONTENEDORES CORTA' },
+  { plate:'R4723BCF', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE DE BALEARIA' },
+  { plate:'R5448BBZ', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE CON CONTENEDOR DE 45´' },
+  { plate:'R5449BBZ', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE CON CONTENEDOR DE 45´' },
+  { plate:'R5512BCB', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE BALEARIA' },
+  { plate:'R5542BBY', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE BALEARIA SEVILLA CANARIAS' },
+  { plate:'R5618BBG', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE PORTACONTENEDORES' },
+  { plate:'R5827BBW', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE BALEARIA' },
+  { plate:'R5838BBW', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE BALEARIA' },
+  { plate:'R5847BBW', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE BALEARIA' },
+  { plate:'R5853BBW', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE BALEARIA' },
+  { plate:'R6382BBW', type:'PORTACONTENEDOR', cont:'', desc:'BALEARIA CON UN 40' },
+  { plate:'R6491BCF', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE PORTACONTENEDORES 13,6' },
+  { plate:'R6838BBW', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE BALEARIA' },
+  { plate:'R6840BBW', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE BALEARIA' },
+  { plate:'R6876BBW', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE BALEARIA CON CONTENEDOR' },
+  { plate:'R6887BBW', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE BALEARIA' },
+  { plate:'R7465BCM', type:'PORTACONTENEDOR', cont:'', desc:'PLATAFORMA CON CONTENEDOR' },
+  { plate:'R7580BDF', type:'PORTACONTENEDOR', cont:'', desc:'PLATAFORMA PORTACONTENEDORA' },
+  { plate:'R8031BCN', type:'PORTACONTENEDOR', cont:'RETU450024', desc:'PLATAFORMA + RETU450024' },
+  { plate:'R8117BBN', type:'PORTACONTENEDOR', cont:'', desc:'PLATAFORMA PORTACONTENEDORES' },
+  { plate:'R8649BBF', type:'PORTACONTENEDOR', cont:'', desc:'PLATAFORMA PORTACONTENEDORES 13,6' },
+  { plate:'R8703BDR', type:'PORTACONTENEDOR', cont:'', desc:'PLATAFORMA PORTACONTENEDORA' },
+  { plate:'R9112BBJ', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE CON CONTENEDOR DE 45´' },
+  { plate:'R9272BCV', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE PORTACONTENEDORES' },
+  { plate:'R9786BBN', type:'PORTACONTENEDOR', cont:'', desc:'REMOLQUE BALEARIA' },
+  { plate:'V02834R', type:'PORTACONTENEDOR', cont:'', desc:'VEHICULO 7 MTL CON TOLDO CORREDERO' },
+  { plate:'V14977R', type:'PORTACONTENEDOR', cont:'', desc:'PORTACONTENEDOR' },
+  { plate:'R3312BBS', type:'OTRO', cont:'RETU450003/0', desc:'REMOLQUE CON RETU 450003/0 45´' },
+  { plate:'R3819BCN', type:'OTRO', cont:'', desc:'REMOLQUE CON TENEDOR' },
+  { plate:'R5619BBG', type:'OTRO', cont:'', desc:'REMOLQUE(BCNA)' },
+  { plate:'R6165BCG', type:'OTRO', cont:'RETU450014/8', desc:'REMOLQUE CON RETU450014/8 45´' },
+  { plate:'R7226BBC', type:'OTRO', cont:'', desc:'REMOLQUE CONTAINERA' },
+  { plate:'R9105BBD', type:'OTRO', cont:'', desc:'REMOLQUE Caja Abierta(BCNA)' },
+  { plate:'R9436BBG', type:'OTRO', cont:'', desc:'REMOLQUE Caja Abierta (BCNA)' },
+  { plate:'TO00062R', type:'OTRO', cont:'', desc:'REMOLQUE 7 MTL. CON TOLDO CORREDERO' }
+];
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBIdgNvO6smzw7IFENv90k-sYplQw2BKfk",
+  authDomain: "carmar-remolques.firebaseapp.com",
+  databaseURL: "https://carmar-remolques-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "carmar-remolques",
+  storageBucket: "carmar-remolques.firebasestorage.app",
+  messagingSenderId: "467974295721",
+  appId: "1:467974295721:web:8edfbbba444d35ab2a59b8",
+  measurementId: "G-2V6FZLXFLP"
+};
+
+let state = {
+  currentUser: localStorage.getItem('carmar_user') || 'Lorenzo (chofer)',
+  users: DEFAULT_USERS,
+  activeTab: 'TODOS',
+  filters: { defect:false, loaded:false, empty:false, TAULINER:false, PORTACONTENEDOR:false },
+  catalog: CATALOG_SEED,
+  trailers: [],
+  daily: [],
+  weekly: [],
+  history: []
+};
+let dbRef = null, syncing = false, editingId = null, moveId = null, dispatchId = null, satSel = new Set(), catTypeFilter = 'ALL', pendingSatShare = null;
+
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function nowStr(){ const d=new Date(); return d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}); }
+function toast(m){ const el=document.getElementById('toast'); el.textContent=m; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2000); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function logHist(msg){ state.history.unshift({ t: nowStr(), u: state.currentUser, m: msg }); if(state.history.length>80) state.history.pop(); }
+function switchUser(){ const i=(state.users.indexOf(state.currentUser)+1)%state.users.length; state.currentUser=state.users[i]; localStorage.setItem('carmar_user',state.currentUser); render(); toast('Perfil: '+state.currentUser); }
+
+function saveState(push=true){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify({ users:state.users, catalog:state.catalog, trailers:state.trailers, daily:state.daily, weekly:state.weekly, history:state.history })); }catch(e){}
+  if(push && dbRef && !syncing){
+    dbRef.set({ users:state.users, catalog:state.catalog, trailers:state.trailers, daily:state.daily, weekly:state.weekly, history:state.history, updatedAt:Date.now() }).catch(()=>{});
+  }
+}
+
+function initFirebase(){
+  try{
+    if(!window.firebase) return;
+    if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    dbRef = firebase.database().ref('carmar/state');
+    dbRef.on('value', snap=>{
+      const v=snap.val(); syncing=true;
+      if(v){
+        state.users = Array.isArray(v.users)&&v.users.length ? v.users : DEFAULT_USERS;
+        state.catalog = Array.isArray(v.catalog)&&v.catalog.length ? v.catalog : CATALOG_SEED;
+        state.trailers = Array.isArray(v.trailers) ? v.trailers : Object.values(v.trailers||{});
+        state.daily = Array.isArray(v.daily) ? v.daily : Object.values(v.daily||{});
+        state.weekly = Array.isArray(v.weekly) ? v.weekly : Object.values(v.weekly||{});
+        state.history = Array.isArray(v.history) ? v.history : Object.values(v.history||{});
+        if(sweepExpiredSaturday()){ syncing=false; saveState(true); }
+        render();
+      } else { syncing=false; saveState(true); }
+      syncing=false;
+      document.getElementById('syncDot').classList.remove('local');
+      document.getElementById('syncLabel').textContent='En vivo';
+    }, ()=>{ document.getElementById('syncDot').classList.add('local'); document.getElementById('syncLabel').textContent='Local'; });
+  }catch(e){ document.getElementById('syncDot').classList.add('local'); document.getElementById('syncLabel').textContent='Local'; }
+}
+
+function setTab(t){ state.activeTab=t; render(); }
+function toggleFilter(k){ state.filters[k]=!state.filters[k]; render(); }
+
+function buildSatDestSummaryText(dest, items){
+  const list = Array.isArray(items) ? items : state.daily.filter(d=>d.isSaturday && d.dest===dest);
+  const fmt = arr => arr.length ? arr.map(d=>`• ${d.plate}${d.cont?' ('+d.cont+')':''}${d.defect?' [DEFECTO: '+d.defect+']':''}`).join('\n') : 'Ninguno';
+  return `EMBARQUES SÁBADO CARMAR - ${dest} (${nowStr()})\n\n${fmt(list)}`;
+}
+function openSatSharePrompt(dest, items){
+  const text = buildSatDestSummaryText(dest, items);
+  pendingSatShare = { dest, text };
+  document.getElementById('satShareTitle').textContent = `Compartir SÁBADO → ${dest}`;
+  document.getElementById('satSharePreview').textContent = text;
+  document.getElementById('satShareModal').classList.add('open');
+}
+function triggerSatShare(channel){
+  if(!pendingSatShare) return;
+  const { dest, text } = pendingSatShare;
+  closeModal('satShareModal');
+  if(channel === 'mail'){
+    window.location.href = 'mailto:?subject=' + encodeURIComponent(`Embarques Sábado CARMAR - ${dest}`) + '&body=' + encodeURIComponent(text);
+  } else {
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  }
+}
+
+function getSatCutoffTs(fromDate = new Date()){
+  const d = new Date(fromDate);
+  const day = d.getDay(); // 0=Dom, 6=Sab
+  const diffToSat = (6 - day + 7) % 7;
+  const sat = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToSat, 23, 59, 59, 999);
+  return sat.getTime();
+}
+
+function sweepExpiredSaturday(){
+  const now = Date.now();
+  const expired = state.daily.filter(d => d.isSaturday && d.satExpiresAt && now > d.satExpiresAt);
+  if(!expired.length) return false;
+  state.daily = state.daily.filter(d => !(d.isSaturday && d.satExpiresAt && now > d.satExpiresAt));
+  state.weekly = [...expired, ...state.weekly];
+  logHist(`Cierre automático Sábado (00:00): ${expired.map(x=>x.plate).join(', ')}`);
+  return true;
+}
+
+function renderShippedCard(d, isWeekly=false){
+  return `
+    <div class="card ${d.isSaturday?'saturday-card':''}">
+      <div class="card-head">
+        <div>
+          <div class="plate">${esc(d.plate)}</div>
+          ${d.cont?`<div class="container-code">📦 ${esc(d.cont)}</div>`:''}
+        </div>
+        <span class="badge ${d.dest==='BARCELONA'?'badge-bcn':'badge-vlc'}">${esc(d.dest)}</span>
+      </div>
+      <span class="badge-type">${esc(d.type||'OTRO')}</span>${d.isSaturday?'<span class="badge-sat">📅 SÁBADO</span>':''}
+      ${d.client?`<div class="info-line">👤 ${esc(d.client)}</div>`:''}
+      ${d.obs?`<div class="obs-box">📌 ${esc(d.obs)}</div>`:''}
+      ${d.defect?`<div class="defect-box">⚠️ ${esc(d.defect)}</div>`:''}
+      <div class="card-foot">
+        <div class="author">${esc(d.author||'')} ${d.shippedAt?'· '+esc(d.shippedAt):''}</div>
+        <div class="actions">
+          ${!isWeekly?`<button class="btn-sm" onclick="returnFromDaily('${d.id}')">↩ Devolver</button>`:''}
+        </div>
+      </div>
+    </div>`;
+}
+
+function returnFromDaily(id){
+  const i = state.daily.findIndex(d=>d.id===id); if(i===-1) return;
+  const d = state.daily.splice(i,1)[0];
+  state.trailers.unshift({ id:d.id, plate:d.plate, type:d.type||'OTRO', cont:d.cont||'', loc:d.loc||'CAMPA MARRATXÍ', status:d.status||'VACÍO', client:d.client||'', obs:d.obs||'', defect:d.defect||'', urgent:!!d.urgent, author:state.currentUser });
+  logHist(`Devuelto ${d.plate} desde Diarios`);
+  saveState(true); render(); toast(d.plate+' devuelto');
+}
+
+function closeDayToWeekly(){
+  const norm = state.daily.filter(d=>!d.isSaturday);
+  if(!norm.length){ toast('No hay embarques diarios normales para cerrar'); return; }
+  if(!confirm('¿Pasar los Embarques Diarios normales a Semanales? (Los del Sábado se mantienen hasta el sábado a las 24:00)')) return;
+  state.weekly = [...norm, ...state.weekly];
+  state.daily = state.daily.filter(d=>d.isSaturday);
+  logHist('Cierre diario normales → Semanales');
+  saveState(true); render(); toast('Diarios pasados a Semanales');
+}
+
+function render(){
+  document.getElementById('userLabel').textContent = state.currentUser;
+  const tabs = ['TODOS', ...LOCATIONS, 'DIARIOS', 'SEMANALES'];
+  document.getElementById('tabsBar').innerHTML = tabs.map(t=>{
+    const cnt = t==='DIARIOS'?state.daily.length : t==='SEMANALES'?state.weekly.length : t==='TODOS'?state.trailers.length : state.trailers.filter(x=>x.loc===t).length;
+    const lbl = t==='DIARIOS'?'EMBARQUES DIARIOS':t==='SEMANALES'?'SEMANALES':t;
+    return `<button class="tab ${state.activeTab===t?'active':''}" onclick="setTab('${t}')">${lbl} (${cnt})</button>`;
+  }).join('');
+  document.querySelectorAll('#filterBar .pill').forEach(p=>p.classList.toggle('active',!!state.filters[p.dataset.filter]));
+
+  const area = document.getElementById('contentArea');
+  if(state.activeTab==='DIARIOS'){
+    const norm = state.daily.filter(d=>!d.isSaturday);
+    const sat = state.daily.filter(d=>d.isSaturday);
+    const nBcn = norm.filter(d=>d.dest==='BARCELONA'), nVlc = norm.filter(d=>d.dest==='VALENCIA');
+    const sBcn = sat.filter(d=>d.dest==='BARCELONA'), sVlc = sat.filter(d=>d.dest==='VALENCIA');
+    area.innerHTML = `
+      <div class="summary-strip">
+        <div class="stats">
+          <div class="stat-box"><div class="stat-num">${norm.length}</div><div class="stat-lbl">DIARIOS</div></div>
+          <div class="stat-box"><div class="stat-num" style="color:#5b21b6">${sat.length}</div><div class="stat-lbl">SÁBADO</div></div>
+          <div class="stat-box"><div class="stat-num">${state.daily.length}</div><div class="stat-lbl">TOTAL</div></div>
+        </div>
+      </div>
+      <div class="section-title">Embarques diarios (${norm.length})</div>
+      <div class="section-title" style="font-size:11px;color:var(--bcn);margin-top:6px;">Barcelona (${nBcn.length})</div>
+      ${nBcn.length ? nBcn.map(d=>renderShippedCard(d,false)).join('') : '<div class="empty-state">Sin embarques diarios a Barcelona.</div>'}
+      <div class="section-title" style="font-size:11px;color:var(--vlc);margin-top:6px;">Valencia (${nVlc.length})</div>
+      ${nVlc.length ? nVlc.map(d=>renderShippedCard(d,false)).join('') : '<div class="empty-state">Sin embarques diarios a Valencia.</div>'}
+      <div class="section-title" style="font-size:13px;color:#5b21b6;margin-top:16px;">Embarques SÁBADO (${sat.length})</div>
+      <div class="section-title" style="font-size:11px;color:var(--bcn);margin-top:4px;">Barcelona (${sBcn.length})</div>
+      ${sBcn.length ? sBcn.map(d=>renderShippedCard(d,false)).join('') : '<div class="empty-state">Sin embarques de sábado a Barcelona.</div>'}
+      <div class="section-title" style="font-size:11px;color:var(--vlc);margin-top:4px;">Valencia (${sVlc.length})</div>
+      ${sVlc.length ? sVlc.map(d=>renderShippedCard(d,false)).join('') : '<div class="empty-state">Sin embarques de sábado a Valencia.</div>'}`;
+    return;
+  }
+
+  if(state.activeTab==='SEMANALES'){
+    area.innerHTML = `<div class="section-title">Histórico Semanal (${state.weekly.length})</div>` + (state.weekly.length ? state.weekly.map(d=>renderShippedCard(d,true)).join('') : '<div class="empty-state">No hay embarques semanales todavía.</div>');
+    return;
+  }
+
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  let list = state.activeTab==='TODOS' ? state.trailers : state.trailers.filter(t=>t.loc===state.activeTab);
+  if(state.filters.defect) list=list.filter(t=>t.defect||t.urgent);
+  if(state.filters.loaded) list=list.filter(t=>t.status==='CARGADO');
+  if(state.filters.empty) list=list.filter(t=>t.status==='VACÍO');
+  if(state.filters.TAULINER) list=list.filter(t=>t.type==='TAULINER');
+  if(state.filters.PORTACONTENEDOR) list=list.filter(t=>t.type==='PORTACONTENEDOR');
+  if(q) list=list.filter(t=>[t.plate,t.cont,t.type,t.client,t.loc,t.defect].join(' ').toLowerCase().includes(q));
+
+  area.innerHTML = list.length ? list.map(t=>`
+    <div class="card ${t.urgent?'urgent':''}">
+      <div class="card-head">
+        <div><div class="plate">${esc(t.plate)}</div>${t.cont?`<div class="container-code">📦 ${esc(t.cont)}</div>`:''}</div>
+        <span class="badge ${t.status==='CARGADO'?'badge-loaded':'badge-empty'}">${esc(t.status)}</span>
+      </div>
+      <span class="badge-type">${esc(t.type||'OTRO')}</span><span class="badge-loc">${esc(t.loc)}</span>
+      ${t.client?`<div class="info-line">👤 ${esc(t.client)}</div>`:''}
+      ${t.obs?`<div class="obs-box">📌 ${esc(t.obs)}</div>`:''}
+      ${t.defect?`<div class="defect-box">⚠️ ${esc(t.defect)}</div>`:''}
+      <div class="card-foot">
+        <div class="author">${esc(t.author||'')}</div>
+        <div class="actions">
+          <button class="btn-sm btn-move" onclick="openMoveModal('${t.id}')">⇄ Mover</button>
+          <button class="btn-sm" onclick="openEditModal('${t.id}')">✏️</button>
+          <button class="btn-sm btn-ship" onclick="openDispatch('${t.id}')">🚢</button>
+          <button class="btn-sm btn-del" onclick="deleteTrailer('${t.id}')">🗑️</button>
+        </div>
+      </div>
+    </div>`).join('') : '<div class="card">No hay equipos aquí. Usa <strong>📋 LISTADO</strong> o <strong>+ NUEVO</strong>.</div>';
+}
+
+function openCatalogModal(){ catTypeFilter='ALL'; document.getElementById('catSearch').value=''; document.querySelectorAll('#catalogModal .pill').forEach((b,i)=>b.classList.toggle('active',i===0)); renderCatalog(); document.getElementById('catalogModal').classList.add('open'); }
+function setCatType(t, btn){ catTypeFilter=t; document.querySelectorAll('#catalogModal .pill').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderCatalog(); }
+function renderCatalog(){
+  const q = document.getElementById('catSearch').value.trim().toLowerCase();
+  const rows = state.catalog.filter(c => (catTypeFilter==='ALL' || c.type===catTypeFilter) && (!q || `${c.plate} ${c.cont} ${c.desc}`.toLowerCase().includes(q)));
+  document.getElementById('catalogList').innerHTML = rows.map(c=>`
+    <div class="cat-row">
+      <div><strong>${esc(c.plate)}</strong> <span class="badge-type">${esc(c.type)}</span><div class="container-code">${esc(c.cont||c.desc||'')}</div></div>
+      <button class="btn-sm btn-move" onclick="useCatalogItem('${esc(c.plate)}')">Ubicar</button>
+    </div>`).join('') || '<div class="card">Sin resultados.</div>';
+}
+function useCatalogItem(plate){
+  const item = state.catalog.find(c=>c.plate===plate); if(!item) return;
+  closeModal('catalogModal');
+  openEditModal(null, item);
+}
+
+function openEditModal(id, seed=null){
+  editingId = id;
+  const t = id ? state.trailers.find(x=>x.id===id) : seed;
+  document.getElementById('editTitle').textContent = id ? `Editar ${t.plate}` : 'Nuevo equipo';
+  document.getElementById('fPlate').value = t ? t.plate : '';
+  document.getElementById('fType').value = t ? (t.type||'OTRO') : 'TAULINER';
+  document.getElementById('fCont').value = t ? (t.cont||'') : '';
+  document.getElementById('fLoc').value = t && t.loc ? t.loc : (LOCATIONS.includes(state.activeTab)?state.activeTab:'CAMPA MARRATXÍ');
+  document.getElementById('fStatus').value = t && t.status ? t.status : 'VACÍO';
+  document.getElementById('fClient').value = t && t.client ? t.client : '';
+  document.getElementById('fObs').value = t && t.obs ? t.obs : '';
+  document.getElementById('fDefect').value = t && t.defect ? t.defect : '';
+  document.getElementById('fUrgent').checked = !!(t && t.urgent);
+  document.getElementById('editModal').classList.add('open');
+}
+
+function saveTrailer(){
+  const plate = document.getElementById('fPlate').value.trim().toUpperCase();
+  if(!plate){ toast('Pon la matrícula'); return; }
+  const data = {
+    plate, type: document.getElementById('fType').value, cont: document.getElementById('fCont').value.trim().toUpperCase(),
+    loc: document.getElementById('fLoc').value, status: document.getElementById('fStatus').value,
+    client: document.getElementById('fClient').value.trim(), obs: document.getElementById('fObs').value.trim(),
+    defect: document.getElementById('fDefect').value.trim(), urgent: document.getElementById('fUrgent').checked,
+    author: state.currentUser
+  };
+  if(editingId){
+    const t=state.trailers.find(x=>x.id===editingId);
+    if(t){ Object.assign(t,data); logHist(`Editado ${plate} (${data.loc})`); }
+  } else {
+    state.trailers.unshift({ id:'t'+Date.now(), ...data });
+    logHist(`Alta ${plate} en ${data.loc}`);
+  }
+  saveState(true); closeModal('editModal'); render(); toast('Guardado');
+}
+
+function openMoveModal(id){
+  moveId = id; const t=state.trailers.find(x=>x.id===id); if(!t) return;
+  document.getElementById('moveInfo').textContent = `${t.plate} · Actual: ${t.loc}`;
+  document.getElementById('moveButtons').innerHTML = LOCATIONS.map(l=>`<button class="btn-sm ${l===t.loc?'btn-move':''}" onclick="confirmMove('${l}')">${l}</button>`).join('');
+  document.getElementById('moveModal').classList.add('open');
+}
+function confirmMove(loc){
+  const t=state.trailers.find(x=>x.id===moveId); if(!t) return;
+  const old = t.loc; t.loc = loc; t.author = state.currentUser;
+  logHist(`Movido ${t.plate}: ${old} → ${loc}`);
+  saveState(true); closeModal('moveModal'); render(); toast('Movido a '+loc);
+}
+
+function deleteTrailer(id){
+  const i=state.trailers.findIndex(x=>x.id===id); if(i===-1) return;
+  const p = state.trailers[i].plate;
+  if(!confirm(`¿Borrar ${p}?`)) return;
+  state.trailers.splice(i,1);
+  logHist(`Borrado ${p}`);
+  saveState(true); render(); toast('Borrado '+p);
+}
+
+function openDispatch(id){ dispatchId=id; const t=state.trailers.find(x=>x.id===id); if(!t) return; document.getElementById('dispatchInfo').textContent=`${t.plate} (${t.type})${t.cont?' · 📦 '+t.cont:''}`; document.getElementById('dispatchModal').classList.add('open'); }
+function confirmDispatch(dest){
+  const i=state.trailers.findIndex(x=>x.id===dispatchId); if(i===-1) return;
+  const t=state.trailers.splice(i,1)[0];
+  state.daily.unshift({ ...t, dest, isSaturday:false, shippedAt:nowStr(), author:state.currentUser });
+  logHist(`Embarcado ${t.plate} → ${dest}`);
+  saveState(true); closeModal('dispatchModal'); render(); toast('Embarcado a '+dest);
+}
+
+function openSatModal(){
+  satSel.clear();
+  document.getElementById('satList').innerHTML = state.trailers.map(t=>`
+    <div class="sat-item" style="${t.urgent?'border-left:4px solid var(--danger);':''}" onclick="this.classList.toggle('checked'); satSel.has('${t.id}')?satSel.delete('${t.id}'):satSel.add('${t.id}')">
+      <div style="width:100%;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+          <div><strong>${esc(t.plate)}</strong> <span class="badge-type">${esc(t.type||'OTRO')}</span> <span class="badge-loc">${esc(t.loc)}</span></div>
+          <span class="badge ${t.status==='CARGADO'?'badge-loaded':'badge-empty'}" style="font-size:10px;padding:2px 6px;">${esc(t.status)}</span>
+        </div>
+        ${t.cont?`<div class="container-code">📦 ${esc(t.cont)}</div>`:''}
+        ${t.obs?`<div class="obs-box" style="margin-top:4px;padding:5px 8px;font-size:12px;">📌 ${esc(t.obs)}</div>`:''}
+        ${t.defect?`<div class="defect-box" style="margin-top:4px;padding:5px 8px;font-size:12px;">⚠️ ${esc(t.defect)}</div>`:''}
+        ${t.urgent && !t.defect?`<div class="defect-box" style="margin-top:4px;padding:5px 8px;font-size:12px;">🚨 URGENTE</div>`:''}
+      </div>
+    </div>`).join('') || '<div class="card">No hay equipos activos.</div>';
+  document.getElementById('satModal').classList.add('open');
+}
+function dispatchSat(dest){
+  if(!satSel.size){ toast('Selecciona al menos uno'); return; }
+  const kept=[];
+  const shipped=[];
+  state.trailers.forEach(t=>{
+    if(satSel.has(t.id)){
+      const entry={...t, dest, isSaturday:true, satExpiresAt:getSatCutoffTs(), shippedAt:nowStr(), author:state.currentUser};
+      state.daily.unshift(entry);
+      shipped.push(entry);
+      logHist(`Sábado ${t.plate} → ${dest}`);
+    } else kept.push(t);
+  });
+  state.trailers=kept; saveState(true); closeModal('satModal'); render(); toast('Sábado → '+dest);
+  openSatSharePrompt(dest, shipped);
+}
+
+function openHistoryModal(){
+  document.getElementById('historyList').innerHTML = state.history.map(h=>`<div class="hist-row"><strong>${esc(h.t)}</strong> · ${esc(h.u)}<br>${esc(h.m)}</div>`).join('') || '<div class="empty-state">Sin movimientos registrados aún.</div>';
+  document.getElementById('historyModal').classList.add('open');
+}
+
+function openAccessModal(){
+  document.getElementById('accessList').innerHTML = state.users.map((u, idx)=>{
+    const isActive = u===state.currentUser;
+    const canDelete = state.users.length > 1;
+    return `
+      <div class="cat-row">
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:700;word-break:break-word;">${esc(u)}</div>
+          ${isActive?'<div style="font-size:11px;color:var(--primary);font-weight:700;">Activo en este dispositivo</div>':''}
+        </div>
+        <div class="actions">
+          ${!isActive?`<button class="btn-sm btn-move" onclick="selectUser(${idx})">Usar</button>`:''}
+          <button class="btn-sm" onclick="editUser(${idx})">✏️ Modificar</button>
+          ${canDelete?`<button class="btn-sm btn-del" onclick="deleteUser(${idx})">🗑️ Borrar</button>`:''}
+        </div>
+      </div>`;
+  }).join('');
+  document.getElementById('accessModal').classList.add('open');
+}
+function selectUser(idx){
+  const u = state.users[idx];
+  if(!u) return;
+  state.currentUser = u;
+  localStorage.setItem('carmar_user', u);
+  render(); openAccessModal(); toast('Perfil: '+u);
+}
+function editUser(idx){
+  const current = state.users[idx];
+  if(!current) return;
+  const next = prompt('Modificar perfil:', current);
+  if(next === null) return;
+  const trimmed = next.trim();
+  if(!trimmed){ toast('El nombre no puede estar vacío'); return; }
+  if(state.users.some((u, i)=>i!==idx && u.toLowerCase()===trimmed.toLowerCase())){
+    toast('Ese perfil ya existe'); return;
+  }
+  const old = state.users[idx];
+  state.users[idx] = trimmed;
+  if(state.currentUser === old){
+    state.currentUser = trimmed;
+    localStorage.setItem('carmar_user', trimmed);
+  }
+  logHist(`Perfil modificado: ${old} → ${trimmed}`);
+  saveState(true); render(); openAccessModal(); toast('Perfil modificado');
+}
+function deleteUser(idx){
+  if(state.users.length <= 1){ toast('Debe quedar al menos un perfil'); return; }
+  const target = state.users[idx];
+  if(!target) return;
+  if(!confirm(`¿Borrar el perfil "${target}"?`)) return;
+  state.users.splice(idx, 1);
+  if(state.currentUser === target){
+    state.currentUser = state.users[0];
+    localStorage.setItem('carmar_user', state.currentUser);
+  }
+  logHist(`Perfil borrado: ${target}`);
+  saveState(true); render(); openAccessModal(); toast('Perfil borrado');
+}
+function addUser(){
+  const val = document.getElementById('newUserInput').value.trim();
+  if(!val) return;
+  if(!state.users.includes(val)) state.users.push(val);
+  document.getElementById('newUserInput').value = '';
+  logHist(`Perfil añadido: ${val}`);
+  saveState(true); openAccessModal(); toast('Perfil añadido');
+}
+
+try{
+  const raw=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
+  if(raw){
+    state.users=raw.users||DEFAULT_USERS; state.catalog=raw.catalog||CATALOG_SEED;
+    state.trailers=raw.trailers||[]; state.daily=raw.daily||[];
+    state.weekly=raw.weekly||[]; state.history=raw.history||[];
+  }
+}catch(e){}
+if(sweepExpiredSaturday()) saveState(true);
+render();
+initFirebase();
+</script>
+</body>
+</html>
